@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Dashboard</title>
+  <meta name="description" content="A modern weather dashboard with current conditions, forecasts, and charts.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+
+  <!-- Project styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="app-header" id="app-header">
+    <div class="header-left">
+      <img src="assets/logo.svg" alt="" id="app-logo" class="app-logo">
+      <h1 class="app-title" id="app-title">Weather Dashboard</h1>
+    </div>
+    <div class="header-right">
+      <p id="current-datetime" class="current-datetime" aria-live="polite">
+        <span id="current-date"></span>
+        <span id="current-time"></span>
+      </p>
+      <button type="button" id="settings-btn" class="icon-btn" aria-haspopup="dialog" aria-controls="settings-modal" aria-label="Open settings">
+        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- Search Section -->
+    <section id="search-section" class="search-section" aria-label="Search for a city">
+      <form id="search-form" class="search-form" role="search">
+        <label for="search-input" class="visually-hidden">Search for a city</label>
+        <input
+          type="search"
+          id="search-input"
+          name="search"
+          class="search-input"
+          placeholder="Search for a city or airport code..."
+          autocomplete="off"
+          aria-describedby="search-help"
+        >
+        <span id="search-help" class="visually-hidden">Type a city name and press enter, or use the microphone or location button.</span>
+
+        <button type="submit" id="search-btn" class="btn btn-primary" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span class="btn-label">Search</span>
+        </button>
+
+        <button type="button" id="voice-search-btn" class="btn btn-icon" aria-label="Search by voice (coming soon)" disabled title="Voice search — coming soon">
+          <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+        </button>
+
+        <button type="button" id="current-location-btn" class="btn btn-icon" aria-label="Use current location">
+          <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <!-- Recent Searches -->
+      <div id="recent-searches" class="recent-searches" aria-label="Recent searches">
+        <h2 class="visually-hidden">Recent Searches</h2>
+        <ul id="recent-searches-list" class="recent-searches-list">
+          <!-- Recent search chips injected by JavaScript -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- Current Weather Card -->
+    <section id="weather-card" class="weather-card" aria-label="Current weather">
+      <div class="weather-card-header">
+        <div class="weather-location">
+          <h2 id="current-city" class="current-city">--</h2>
+          <p id="current-country" class="current-country">--</p>
+        </div>
+        <div class="weather-icon-wrap">
+          <img id="weather-icon" class="weather-icon" src="" alt="" width="96" height="96">
+        </div>
+      </div>
+
+      <div class="weather-card-main">
+        <p id="current-temp" class="current-temp">
+          <span id="current-temp-value">--</span><span class="unit" id="current-temp-unit">°C</span>
+        </p>
+        <p id="feels-like" class="feels-like">
+          Feels like <span id="feels-like-value">--</span><span class="unit" id="feels-like-unit">°C</span>
+        </p>
+        <p id="weather-description" class="weather-description">--</p>
+      </div>
+
+      <dl id="weather-details" class="weather-details">
+        <div class="weather-detail" id="detail-humidity">
+          <dt><i class="fa-solid fa-droplet" aria-hidden="true"></i> Humidity</dt>
+          <dd id="humidity-value">--%</dd>
+        </div>
+        <div class="weather-detail" id="detail-wind">
+          <dt><i class="fa-solid fa-wind" aria-hidden="true"></i> Wind Speed</dt>
+          <dd id="wind-speed-value">-- km/h</dd>
+        </div>
+        <div class="weather-detail" id="detail-pressure">
+          <dt><i class="fa-solid fa-gauge" aria-hidden="true"></i> Pressure</dt>
+          <dd id="pressure-value">-- hPa</dd>
+        </div>
+        <div class="weather-detail" id="detail-visibility">
+          <dt><i class="fa-solid fa-eye" aria-hidden="true"></i> Visibility</dt>
+          <dd id="visibility-value">-- km</dd>
+        </div>
+        <div class="weather-detail" id="detail-uv">
+          <dt><i class="fa-solid fa-sun" aria-hidden="true"></i> UV Index</dt>
+          <dd id="uv-index-value">--</dd>
+        </div>
+        <div class="weather-detail" id="detail-sunrise">
+          <dt><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i> Sunrise</dt>
+          <dd id="sunrise-value">--:--</dd>
+        </div>
+        <div class="weather-detail" id="detail-sunset">
+          <dt><i class="fa-solid fa-cloud-moon" aria-hidden="true"></i> Sunset</dt>
+          <dd id="sunset-value">--:--</dd>
+        </div>
+        <div class="weather-detail" id="detail-aqi">
+          <dt><i class="fa-solid fa-smog" aria-hidden="true"></i> Air Quality Index</dt>
+          <dd id="aqi-value">--</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- 7-Day Forecast Section -->
+    <section id="forecast-section" class="forecast-section" aria-labelledby="forecast-heading">
+      <h2 id="forecast-heading" class="section-heading">7-Day Forecast</h2>
+      <ul id="forecast-list" class="forecast-list">
+        <!-- Example forecast day card (template repeated x7 by JavaScript) -->
+        <li class="forecast-day-card" data-day-index="0">
+          <p class="forecast-date">--</p>
+          <img class="forecast-icon" src="" alt="" width="48" height="48">
+          <p class="forecast-condition">--</p>
+          <p class="forecast-temps">
+            <span class="forecast-temp-high">--°</span>
+            <span class="forecast-temp-low">--°</span>
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Hourly Forecast Section -->
+    <section id="hourly-forecast-section" class="hourly-forecast-section" aria-labelledby="hourly-forecast-heading">
+      <h2 id="hourly-forecast-heading" class="section-heading">Hourly Forecast</h2>
+      <div id="hourly-forecast-scroll" class="hourly-forecast-scroll" tabindex="0" role="group" aria-label="Scrollable hourly forecast">
+        <ul id="hourly-forecast-list" class="hourly-forecast-list">
+          <!-- Example hourly card (template repeated by JavaScript) -->
+          <li class="hourly-card" data-hour-index="0">
+            <p class="hourly-time">--:--</p>
+            <img class="hourly-icon" src="" alt="" width="40" height="40">
+            <p class="hourly-temp">--°</p>
+            <p class="hourly-rain-chance"><i class="fa-solid fa-umbrella" aria-hidden="true"></i> --%</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section id="charts-section" class="charts-section" aria-labelledby="charts-heading">
+      <h2 id="charts-heading" class="section-heading">Weather Trends</h2>
+      <div class="charts-grid">
+        <div class="chart-card" id="temperature-chart-card">
+          <h3 class="chart-title">Temperature</h3>
+          <canvas id="temperature-chart" role="img" aria-label="Temperature trend chart"></canvas>
+        </div>
+        <div class="chart-card" id="humidity-chart-card">
+          <h3 class="chart-title">Humidity</h3>
+          <canvas id="humidity-chart" role="img" aria-label="Humidity trend chart"></canvas>
+        </div>
+        <div class="chart-card" id="wind-speed-chart-card">
+          <h3 class="chart-title">Wind Speed</h3>
+          <canvas id="wind-speed-chart" role="img" aria-label="Wind speed trend chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map-section" class="map-section" aria-labelledby="map-heading">
+      <h2 id="map-heading" class="section-heading">Weather Map</h2>
+      <div id="weather-map" class="weather-map-placeholder" role="img" aria-label="Weather map showing current location and conditions">
+        <p>Map loading…</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal-overlay" class="modal-overlay" hidden>
+    <div
+      id="settings-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button type="button" id="settings-close-btn" class="icon-btn" aria-label="Close settings">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row" id="dark-mode-setting">
+          <label for="dark-mode-toggle">Dark Mode</label>
+          <input type="checkbox" id="dark-mode-toggle" class="toggle-switch" role="switch">
+        </div>
+
+        <fieldset class="setting-row" id="temperature-unit-setting">
+          <legend>Temperature Unit</legend>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="temperature-unit" id="unit-celsius" value="celsius" checked>
+              °C
+            </label>
+            <label>
+              <input type="radio" name="temperature-unit" id="unit-fahrenheit" value="fahrenheit">
+              °F
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="setting-row" id="wind-speed-unit-setting">
+          <legend>Wind Speed Unit</legend>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="wind-speed-unit" id="unit-kmh" value="kmh" checked>
+              km/h
+            </label>
+            <label>
+              <input type="radio" name="wind-speed-unit" id="unit-mph" value="mph">
+              mph
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="setting-row" id="notifications-setting">
+          <label for="notifications-toggle">Notifications</label>
+          <input type="checkbox" id="notifications-toggle" class="toggle-switch" role="switch">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer" id="app-footer">
+    <p>
+      Developed by <span id="developer-name">Jeeva Murugan</span> &middot;
+      <span id="current-year"></span>
+    </p>
+  </footer>
+
+  <!-- Project scripts -->
+  <script src="script.js" defer></script>
+</body>
+</html>
