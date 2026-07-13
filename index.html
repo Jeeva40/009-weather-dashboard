@@ -89,6 +89,9 @@
           <p id="current-country" class="current-country">--</p>
         </div>
         <div class="weather-icon-wrap">
+          <!-- Toggle a modifier class here from JS based on condition:
+               weather-fx--rain | --snow | --clouds | --sun | --lightning -->
+          <div class="weather-fx" id="weather-fx" aria-hidden="true"></div>
           <img id="weather-icon" class="weather-icon" src="" alt="" width="96" height="96">
         </div>
       </div>

@@ -1,0 +1,1402 @@
+/* ==========================================================================
+   WEATHER DASHBOARD — PREMIUM UI
+   Modern, Apple-inspired glassmorphism theme with animated blue gradients.
+   Table of contents:
+     1. Design Tokens (CSS Variables)
+     2. Reset & Base
+     3. Utilities
+     4. Scrollbar Customization
+     5. Animated Background
+     6. Layout / Containers
+     7. Header
+     8. Search Section
+     9. Buttons (+ Ripple)
+    10. Recent Searches
+    11. Weather Card
+    12. Weather Details Grid
+    13. Weather FX (rain / snow / clouds / sun / lightning)
+    14. 7-Day Forecast
+    15. Hourly Forecast (horizontal scroll)
+    16. Charts Section
+    17. Map Section
+    18. Settings Modal
+    19. Footer
+    20. Loading Skeleton (shimmer)
+    21. Responsive Breakpoints (1200 / 992 / 768 / 576)
+    22. Reduced Motion
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Design Tokens
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  /* Fonts */
+  --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Animated background gradient stops — soft Apple-style blue */
+  --bg-1: #eef4ff;
+  --bg-2: #dce9ff;
+  --bg-3: #cfe3ff;
+  --bg-4: #e4edff;
+
+  /* Accent */
+  --accent: #0a84ff;
+  --accent-2: #5ac8fa;
+  --accent-gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
+
+  /* Glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 8px 32px rgba(31, 52, 110, 0.14);
+  --glass-blur: 20px;
+
+  /* Text */
+  --text-1: #10142a;
+  --text-2: #4b5468;
+  --text-3: #7c869c;
+  --text-on-accent: #ffffff;
+
+  /* Surfaces */
+  --surface-input: rgba(255, 255, 255, 0.7);
+  --surface-hover: rgba(255, 255, 255, 0.85);
+  --border-soft: rgba(16, 20, 42, 0.08);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(10, 132, 255, 0.35);
+  --scrollbar-thumb-hover: rgba(10, 132, 255, 0.55);
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(20, 30, 60, 0.08);
+  --shadow-md: 0 10px 30px rgba(20, 30, 60, 0.12);
+  --shadow-lg: 0 20px 50px rgba(20, 30, 60, 0.18);
+  --shadow-accent: 0 10px 26px rgba(10, 132, 255, 0.28);
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 150ms var(--ease);
+  --transition-base: 280ms var(--ease);
+  --transition-slow: 500ms var(--ease);
+
+  /* Layout */
+  --header-height: 76px;
+  --container-max: 1200px;
+
+  /* Z-index scale */
+  --z-header: 100;
+  --z-overlay: 900;
+  --z-modal: 1000;
+}
+
+/* Dark mode — activated by JavaScript via [data-theme="dark"] on <html> */
+:root[data-theme="dark"],
+:root:not([data-theme]) {
+  /* fallback stays light until JS decides; overridden below for OS dark preference */
+}
+
+:root[data-theme="dark"] {
+  --bg-1: #05070d;
+  --bg-2: #0b1633;
+  --bg-3: #101f45;
+  --bg-4: #142a5c;
+
+  --accent: #409cff;
+  --accent-2: #64d2ff;
+
+  --glass-bg: rgba(18, 26, 54, 0.55);
+  --glass-bg-strong: rgba(18, 26, 54, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+
+  --text-1: #f4f7ff;
+  --text-2: #b7c2df;
+  --text-3: #8592b4;
+
+  --surface-input: rgba(255, 255, 255, 0.06);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  --border-soft: rgba(255, 255, 255, 0.08);
+
+  --scrollbar-thumb: rgba(100, 210, 255, 0.35);
+  --scrollbar-thumb-hover: rgba(100, 210, 255, 0.55);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --shadow-accent: 0 10px 30px rgba(64, 156, 255, 0.35);
+}
+
+/* Respect OS preference until the user explicitly picks a theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg-1: #05070d;
+    --bg-2: #0b1633;
+    --bg-3: #101f45;
+    --bg-4: #142a5c;
+    --accent: #409cff;
+    --accent-2: #64d2ff;
+    --glass-bg: rgba(18, 26, 54, 0.55);
+    --glass-bg-strong: rgba(18, 26, 54, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    --text-1: #f4f7ff;
+    --text-2: #b7c2df;
+    --text-3: #8592b4;
+    --surface-input: rgba(255, 255, 255, 0.06);
+    --surface-hover: rgba(255, 255, 255, 0.1);
+    --border-soft: rgba(255, 255, 255, 0.08);
+    --scrollbar-thumb: rgba(100, 210, 255, 0.35);
+    --scrollbar-thumb-hover: rgba(100, 210, 255, 0.55);
+  }
+}
+
+/* ==========================================================================
+   2. Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Smooth light/dark transition */
+  transition: color var(--transition-slow), background-color var(--transition-slow);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  color: var(--text-1);
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+input {
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   3. Utilities
+   ========================================================================== */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 1200;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: top var(--transition-base);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.section-heading {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+/* Reusable glass-surface mixin-like class */
+.glass-surface {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+/* ==========================================================================
+   4. Scrollbar Customization
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* ==========================================================================
+   5. Animated Background
+   ========================================================================== */
+body {
+  background: linear-gradient(
+    120deg,
+    var(--bg-1) 0%,
+    var(--bg-2) 30%,
+    var(--bg-3) 60%,
+    var(--bg-4) 100%
+  );
+  background-size: 300% 300%;
+  animation: gradientFlow 22s var(--ease) infinite;
+  position: relative;
+}
+
+/* Soft drifting "aurora" blobs sit behind all content for extra depth */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 20% 25%, rgba(90, 200, 250, 0.35), transparent 70%),
+    radial-gradient(32% 28% at 80% 20%, rgba(10, 132, 255, 0.28), transparent 70%),
+    radial-gradient(40% 34% at 65% 80%, rgba(120, 170, 255, 0.25), transparent 70%);
+  filter: blur(10px);
+  animation: auroraDrift 26s ease-in-out infinite alternate;
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes auroraDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-3%, 2%, 0) scale(1.08); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1); }
+}
+
+/* ==========================================================================
+   6. Layout / Containers
+   ========================================================================== */
+#main-content {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  display: grid;
+  gap: 28px;
+  grid-template-columns: 1fr;
+}
+
+/* ==========================================================================
+   7. Header
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  background: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-slow), border-color var(--transition-slow);
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+}
+
+.app-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.current-datetime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+#current-date {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ==========================================================================
+   8. Search Section
+   ========================================================================== */
+.search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--surface-input);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  color: var(--text-1);
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-md);
+  transition: box-shadow var(--transition-base), border-color var(--transition-base), transform var(--transition-fast);
+}
+
+.search-input::placeholder {
+  color: var(--text-3);
+}
+
+.search-input:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg), 0 0 0 4px rgba(10, 132, 255, 0.18);
+}
+
+/* ==========================================================================
+   9. Buttons (+ Ripple)
+   ========================================================================== */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 22px;
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-1);
+  background: var(--surface-input);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-base),
+    background-color var(--transition-base), color var(--transition-base);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  background: var(--surface-hover);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(10, 132, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  color: var(--text-on-accent);
+  background: var(--accent-gradient);
+  border: none;
+  box-shadow: var(--shadow-accent);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 14px 34px rgba(10, 132, 255, 0.38);
+}
+
+.btn-icon {
+  width: 52px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.btn-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--surface-input);
+  color: var(--text-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), background-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.icon-btn:hover {
+  transform: rotate(20deg);
+  box-shadow: var(--shadow-md);
+}
+
+/* CSS-only ripple: an expanding radial pulse centered in the button.
+   For a true click-position ripple, JS can inject a <span class="ripple">
+   at the pointer coordinates — it uses the same rippleAnim keyframes. */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, transparent 70%);
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+
+.btn:active::after {
+  opacity: 1;
+  animation: rippleAnim 600ms var(--ease);
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: scale(0);
+  pointer-events: none;
+  animation: rippleAnim 600ms var(--ease);
+}
+
+@keyframes rippleAnim {
+  0% { transform: scale(0); opacity: 0.55; }
+  100% { transform: scale(18); opacity: 0; }
+}
+
+/* ==========================================================================
+   10. Recent Searches
+   ========================================================================== */
+.recent-searches-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.recent-searches-list:empty::before {
+  content: "No recent searches yet";
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+
+.recent-searches-list li {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-input);
+  border: 1px solid var(--glass-border);
+  color: var(--text-2);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background-color var(--transition-base), color var(--transition-base);
+}
+
+.recent-searches-list li:hover {
+  transform: translateY(-2px);
+  background: var(--accent-gradient);
+  color: var(--text-on-accent);
+}
+
+/* ==========================================================================
+   11. Weather Card
+   ========================================================================== */
+.weather-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  overflow: hidden;
+  transition: transform var(--transition-base), box-shadow var(--transition-base), background-color var(--transition-slow), border-color var(--transition-slow);
+}
+
+.weather-card:hover {
+  transform: translateY(-6px) scale(1.005);
+  box-shadow: var(--shadow-lg);
+}
+
+.weather-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.current-city {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.current-country {
+  color: var(--text-3);
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+.weather-icon-wrap {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weather-icon {
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 10px 16px rgba(10, 132, 255, 0.25));
+  animation: iconFloat 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes iconFloat {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(-10px) rotate(3deg); }
+}
+
+.weather-card-main {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.current-temp {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 5.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.current-temp .unit {
+  font-size: 0.4em;
+  vertical-align: super;
+  font-weight: 500;
+}
+
+.feels-like {
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.weather-description {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  color: var(--text-1);
+}
+
+/* ==========================================================================
+   12. Weather Details Grid
+   ========================================================================== */
+.weather-details {
+  margin: 28px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.weather-detail {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-input);
+  border: 1px solid var(--border-soft);
+  transition: transform var(--transition-fast), background-color var(--transition-base);
+}
+
+.weather-detail:hover {
+  transform: translateY(-3px);
+  background: var(--surface-hover);
+}
+
+.weather-detail dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.weather-detail dt i {
+  color: var(--accent);
+}
+
+.weather-detail dd {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ==========================================================================
+   13. Weather FX — rain / snow / clouds / sun / lightning
+   Pure CSS, background-driven layers toggled by a JS modifier class
+   (e.g. #weather-fx.weather-fx--rain) so no extra DOM nodes are required.
+   ========================================================================== */
+.weather-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-slow);
+}
+
+/* Rain: thin diagonal streaks tiled and animated downward */
+.weather-fx--rain {
+  opacity: 1;
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgba(10, 132, 255, 0.5) 0px,
+    rgba(10, 132, 255, 0.5) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  background-size: 100% 60px;
+  animation: rainFall 0.5s linear infinite;
+}
+
+@keyframes rainFall {
+  from { background-position: 0 0; }
+  to { background-position: 0 60px; }
+}
+
+/* Snow: soft round flakes tiled and drifting down/across */
+.weather-fx--snow {
+  opacity: 1;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 2px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 1.8px, transparent 2.2px);
+  background-size: 60px 80px, 90px 110px, 50px 70px;
+  background-position: 0 0, 20px 10px, 40px 30px;
+  animation: snowFall 6s linear infinite;
+}
+
+@keyframes snowFall {
+  from { background-position: 0 0, 20px 10px, 40px 30px; }
+  to { background-position: 30px 80px, -20px 120px, 10px 70px; }
+}
+
+/* Clouds: blurred soft blobs drifting sideways */
+.weather-fx--clouds {
+  opacity: 1;
+  background-image:
+    radial-gradient(38% 45% at 25% 45%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(32% 38% at 65% 55%, rgba(255, 255, 255, 0.7), transparent 70%);
+  filter: blur(2px);
+  animation: cloudDrift 10s ease-in-out infinite alternate;
+}
+
+@keyframes cloudDrift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 16px 0, -12px 4px; }
+}
+
+/* Sun: warm radial glow that gently pulses, plus rotating rays */
+.weather-fx--sun {
+  opacity: 1;
+  background-image: radial-gradient(circle, rgba(255, 199, 89, 0.55), transparent 65%);
+  animation: sunPulse 2.6s ease-in-out infinite;
+}
+
+.weather-fx--sun::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 199, 89, 0.35) 0deg,
+    transparent 40deg,
+    rgba(255, 199, 89, 0.35) 80deg,
+    transparent 120deg,
+    rgba(255, 199, 89, 0.35) 160deg,
+    transparent 200deg,
+    rgba(255, 199, 89, 0.35) 240deg,
+    transparent 280deg,
+    rgba(255, 199, 89, 0.35) 320deg,
+    transparent 360deg
+  );
+  animation: rayRotate 18s linear infinite;
+}
+
+@keyframes sunPulse {
+  0%, 100% { filter: brightness(1); transform: scale(1); }
+  50% { filter: brightness(1.15); transform: scale(1.06); }
+}
+
+@keyframes rayRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Lightning: dark storm clouds with an irregular white flash overlay */
+.weather-fx--lightning {
+  opacity: 1;
+  background-image:
+    radial-gradient(40% 45% at 30% 40%, rgba(90, 105, 140, 0.8), transparent 70%),
+    radial-gradient(34% 40% at 68% 55%, rgba(70, 82, 115, 0.75), transparent 70%);
+  filter: blur(1px);
+}
+
+.weather-fx--lightning::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  border-radius: inherit;
+  animation: lightningFlash 3.2s ease-in-out infinite;
+}
+
+@keyframes lightningFlash {
+  0%, 92%, 96% { opacity: 0; }
+  93%, 95% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* ==========================================================================
+   14. 7-Day Forecast
+   ========================================================================== */
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.forecast-day-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 20px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  transition: transform var(--transition-base), box-shadow var(--transition-base), background-color var(--transition-slow);
+}
+
+.forecast-day-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+}
+
+.forecast-day-card:hover .forecast-icon {
+  transform: scale(1.15) rotate(-6deg);
+}
+
+.forecast-date {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.forecast-icon {
+  width: 48px;
+  height: 48px;
+  transition: transform var(--transition-base);
+}
+
+.forecast-condition {
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+.forecast-temps {
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.forecast-temp-high {
+  color: var(--text-1);
+}
+
+.forecast-temp-low {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   15. Hourly Forecast (horizontal scroll)
+   ========================================================================== */
+.hourly-forecast-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  padding-bottom: 12px;
+  border-radius: var(--radius-lg);
+}
+
+.hourly-forecast-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.hourly-forecast-list {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  padding: 4px 2px;
+}
+
+.hourly-card {
+  scroll-snap-align: start;
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.hourly-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+}
+
+.hourly-time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.hourly-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.hourly-temp {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.hourly-rain-chance {
+  font-size: 0.72rem;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ==========================================================================
+   16. Charts Section
+   ========================================================================== */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.chart-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.chart-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.chart-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  color: var(--text-2);
+}
+
+.chart-card canvas {
+  width: 100% !important;
+  height: 220px !important;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   17. Map Section
+   ========================================================================== */
+.weather-map-placeholder {
+  height: 320px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  border: 1px dashed var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 0.9rem;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+/* ==========================================================================
+   18. Settings Modal
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 14, 30, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: overlayIn var(--transition-slow);
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal {
+  z-index: var(--z-modal);
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  animation: modalIn var(--transition-slow);
+}
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.modal-body {
+  padding: 20px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.setting-row legend {
+  font-weight: 500;
+  color: var(--text-1);
+  padding: 0;
+}
+
+/* iOS-style toggle switch built from a single checkbox */
+.toggle-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--border-soft);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+  transition: background-color var(--transition-base);
+}
+
+.toggle-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base);
+}
+
+.toggle-switch:checked {
+  background: var(--accent-gradient);
+}
+
+.toggle-switch:checked::after {
+  transform: translateX(20px);
+}
+
+.toggle-switch:focus-visible {
+  outline: 3px solid rgba(10, 132, 255, 0.4);
+  outline-offset: 2px;
+}
+
+/* Segmented-pill radio group (°C/°F, km/h·mph) */
+.radio-group {
+  display: flex;
+  border-radius: var(--radius-pill);
+  background: var(--surface-input);
+  border: 1px solid var(--glass-border);
+  padding: 4px;
+  gap: 4px;
+}
+
+.radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.radio-group label:has(input:checked) {
+  background: var(--accent-gradient);
+  color: var(--text-on-accent);
+}
+
+.radio-group input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* ==========================================================================
+   19. Footer
+   ========================================================================== */
+.app-footer {
+  text-align: center;
+  padding: 28px 24px 40px;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   20. Loading Skeleton (shimmer)
+   Apply the `.skeleton` utility to any element while data is loading —
+   it masks text/content and sweeps a shimmer highlight across it.
+   ========================================================================== */
+.skeleton {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    100deg,
+    var(--border-soft) 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    var(--border-soft) 70%
+  );
+  background-size: 240% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton img,
+.skeleton * {
+  visibility: hidden;
+}
+
+.skeleton-line {
+  display: block;
+  height: 0.9em;
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-circle {
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ==========================================================================
+   21. Responsive Breakpoints
+   ========================================================================== */
+
+/* ---- ≤ 1200px : tighten container & chart grid ---- */
+@media (max-width: 1200px) {
+  #main-content {
+    max-width: 100%;
+    padding: 28px 20px 56px;
+  }
+
+  .charts-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+/* ---- ≤ 992px : weather details drop to 3 columns, forecast tightens ---- */
+@media (max-width: 992px) {
+  .weather-details {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .forecast-list {
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  }
+
+  .weather-card {
+    padding: 26px;
+  }
+}
+
+/* ---- ≤ 768px : header/search stack, 2-col details, smaller hero temp ---- */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 0 16px;
+  }
+
+  .app-title {
+    font-size: 1rem;
+  }
+
+  .current-datetime {
+    display: none;
+  }
+
+  .search-form {
+    justify-content: stretch;
+  }
+
+  .search-input {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .weather-card-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .weather-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hourly-card {
+    flex-basis: 84px;
+  }
+
+  .modal {
+    max-width: 92vw;
+  }
+}
+
+/* ---- ≤ 576px : full single-column, stacked buttons, compact type ---- */
+@media (max-width: 576px) {
+  #main-content {
+    padding: 20px 14px 48px;
+    gap: 20px;
+  }
+
+  .weather-card {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+  }
+
+  .weather-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .weather-icon-wrap {
+    align-self: center;
+  }
+
+  .weather-details {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .btn-label {
+    display: none;
+  }
+
+  .btn {
+    padding: 0 16px;
+  }
+
+  .search-btn,
+  #search-btn {
+    width: 52px;
+    padding: 0;
+  }
+
+  .forecast-list {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-body {
+    padding: 16px 18px 22px;
+  }
+}
+
+/* ==========================================================================
+   22. Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
