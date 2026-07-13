@@ -21,9 +21,10 @@
     17. Map Section
     18. Settings Modal
     19. Footer
-    20. Loading Skeleton (shimmer)
-    21. Responsive Breakpoints (1200 / 992 / 768 / 576)
-    22. Reduced Motion
+    20. Toasts & Status Banners
+    21. Loading Skeleton (shimmer)
+    22. Responsive Breakpoints (1200 / 992 / 768 / 576)
+    23. Reduced Motion
    ========================================================================== */
 
 /* ==========================================================================
@@ -532,6 +533,18 @@ body::before {
   box-shadow: var(--shadow-md);
 }
 
+/* Voice-search active state, toggled by app.js while speech recognition is listening */
+.btn-icon.is-listening {
+  color: var(--text-on-accent);
+  background: var(--accent-gradient);
+  animation: voicePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes voicePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(10, 132, 255, 0); }
+}
+
 /* CSS-only ripple: an expanding radial pulse centered in the button.
    For a true click-position ripple, JS can inject a <span class="ripple">
    at the pointer coordinates — it uses the same rippleAnim keyframes. */
@@ -571,6 +584,32 @@ body::before {
 /* ==========================================================================
    10. Recent Searches
    ========================================================================== */
+.recent-searches-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.clear-history-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.clear-history-btn:hover {
+  color: var(--accent);
+  background: var(--surface-input);
+}
+
 .recent-searches-list {
   display: flex;
   flex-wrap: wrap;
@@ -584,7 +623,10 @@ body::before {
 }
 
 .recent-searches-list li {
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 16px;
   border-radius: var(--radius-pill);
   background: var(--surface-input);
   border: 1px solid var(--glass-border);
@@ -598,6 +640,26 @@ body::before {
   transform: translateY(-2px);
   background: var(--accent-gradient);
   color: var(--text-on-accent);
+}
+
+.recent-search-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  font-size: 0.65rem;
+  line-height: 1;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.recent-search-remove:hover {
+  background: rgba(0, 0, 0, 0.2);
+  transform: scale(1.1);
 }
 
 /* ==========================================================================
@@ -619,6 +681,37 @@ body::before {
 .weather-card:hover {
   transform: translateY(-6px) scale(1.005);
   box-shadow: var(--shadow-lg);
+}
+
+/* Loading overlay shown while a fetch is in flight */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: inherit;
+}
+
+.loading-overlay[hidden] {
+  display: none;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--border-soft);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .weather-card-header {
@@ -1222,7 +1315,118 @@ body::before {
 }
 
 /* ==========================================================================
-   20. Loading Skeleton (shimmer)
+   20. Toasts & Status Banners
+   ========================================================================== */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-header) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #ff9f43, #ff6b6b);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.offline-banner[hidden] {
+  display: none;
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  color: var(--text-1);
+  font-size: 0.85rem;
+  animation: toastIn var(--transition-base);
+}
+
+.toast.is-leaving {
+  animation: toastOut var(--transition-base) forwards;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.toast--success .toast-icon { color: #34c759; }
+.toast--error .toast-icon { color: #ff453a; }
+.toast--info .toast-icon { color: var(--accent); }
+
+.toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-message {
+  display: block;
+  word-break: break-word;
+}
+
+.toast-retry {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-input);
+  color: var(--text-1);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.toast-retry:hover {
+  background: var(--accent-gradient);
+  color: var(--text-on-accent);
+}
+
+.toast-close {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.toast-close:hover {
+  color: var(--text-1);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(16px); }
+}
+
+/* ==========================================================================
+   21. Loading Skeleton (shimmer)
    Apply the `.skeleton` utility to any element while data is loading —
    it masks text/content and sweeps a shimmer highlight across it.
    ========================================================================== */
@@ -1263,7 +1467,7 @@ body::before {
 }
 
 /* ==========================================================================
-   21. Responsive Breakpoints
+   22. Responsive Breakpoints
    ========================================================================== */
 
 /* ---- ≤ 1200px : tighten container & chart grid ---- */
@@ -1388,7 +1592,7 @@ body::before {
 }
 
 /* ==========================================================================
-   22. Reduced Motion
+   23. Reduced Motion
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *,

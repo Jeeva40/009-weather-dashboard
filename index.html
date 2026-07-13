@@ -24,6 +24,12 @@
 
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <!-- Offline status banner, shown/hidden by app.js -->
+  <div id="offline-banner" class="offline-banner" role="status" hidden>
+    <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+    <span>You're offline — showing the last saved data.</span>
+  </div>
+
   <!-- Header -->
   <header class="app-header" id="app-header">
     <div class="header-left">
@@ -74,7 +80,12 @@
 
       <!-- Recent Searches -->
       <div id="recent-searches" class="recent-searches" aria-label="Recent searches">
-        <h2 class="visually-hidden">Recent Searches</h2>
+        <div class="recent-searches-header">
+          <h2 class="visually-hidden">Recent Searches</h2>
+          <button type="button" id="clear-history-btn" class="clear-history-btn" hidden>
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Clear All
+          </button>
+        </div>
         <ul id="recent-searches-list" class="recent-searches-list">
           <!-- Recent search chips injected by JavaScript -->
         </ul>
@@ -83,6 +94,12 @@
 
     <!-- Current Weather Card -->
     <section id="weather-card" class="weather-card" aria-label="Current weather">
+      <!-- Loading spinner overlay, toggled by ui.js while a fetch is in flight -->
+      <div id="weather-loading" class="loading-overlay" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="visually-hidden">Loading weather data…</span>
+      </div>
+
       <div class="weather-card-header">
         <div class="weather-location">
           <h2 id="current-city" class="current-city">--</h2>
@@ -270,7 +287,10 @@
     </p>
   </footer>
 
-  <!-- Project scripts -->
-  <script src="script.js" defer></script>
+  <!-- Toast notifications, injected by ui.js -->
+  <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Project scripts (ES6 modules; app.js is the entry point) -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
